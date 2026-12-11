@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563EB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Ailsanurrahma English — Interactive Learning PWA</title>
+
+  <!-- PWA Web App Manifest via Data URI -->
+  <link rel="manifest" id="pwa-manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Ailsanurrahma%20English%20Learning%22%2C%22short_name%22%3A%22Ailsanurrahma%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F8FAFC%22%2C%22theme_color%22%3A%22%232563EB%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20rx%3D%2742%27%20fill%3D%27%232563EB%27%2F%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%2784%27%20r%3D%2738%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Cpath%20d%3D%27M62%20130c10-14%2058-14%2068%200%27%20stroke%3D%27%23FFFFFF%27%20stroke-width%3D%2714%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D' />
+
+  <!-- Tailwind CSS & Google Fonts (Plus Jakarta Sans) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #EEF2FF;
+      color: #0F172A;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* 3D Flashcard Flip Animation */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Pulse Wave for Mic Recording */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .recording-ring {
+      animation: pulseRing 1.4s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 md:p-4 lg:p-6">
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER (Menggantikan alert/confirm)             -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- PWA INSTALL BANNER (Muncul saat beforeinstallprompt aktif)            -->
+  <!-- ===================================================================== -->
+  <div id="pwa-install-banner" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-4 border border-slate-700 max-w-md w-[92%]">
+    <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shrink-0">
+      <i data-lucide="download-cloud" class="w-5 h-5 text-white"></i>
+    </div>
+    <div class="flex-1">
+      <p class="text-sm font-bold">Install Ailsanurrahma English</p>
+      <p class="text-xs text-slate-300">Akses lebih cepat & belajar offline dari layar utama.</p>
+    </div>
+    <button onclick="triggerPwaInstall()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+      Install
+    </button>
+    <button onclick="dismissPwaBanner()" class="text-slate-400 hover:text-white p-1">
+      <i data-lucide="x" class="w-4 h-4"></i>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: LOGIN SCREEN                                                  -->
+  <!-- ===================================================================== -->
+  <div id="login-view" class="w-full max-w-md bg-white rounded-3xl shadow-xl p-8 border border-slate-100 mx-4">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-200">
+        <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+      </div>
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Ailsanurrahma</h1>
+        <p class="text-xs font-medium text-slate-500">Interactive English Learning Hub</p>
+      </div>
+    </div>
+
+    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username</label>
+        <div class="relative">
+          <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="login-username" required placeholder="Masukkan username..."
+            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+        <div class="relative">
+          <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="password" id="login-password" required placeholder="Masukkan password..."
+            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+        </div>
+      </div>
+
+      <button type="submit" id="login-btn"
+        class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-200 transition flex items-center justify-center gap-2 text-sm">
+        <span>Masuk ke Kelas</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </form>
+
+    <div class="mt-6 pt-4 border-t border-slate-100 text-center">
+      <p class="text-[11px] font-medium text-slate-400">
+        @2026 proses made by <span class="font-bold text-slate-600">readOne</span> | 
+        <a href="https://lynk.id/irwan80" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-semibold">lynk.id/irwan80</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: MAIN APP SHELL (3-COLUMN MODERN DASHBOARD)                    -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden w-full max-w-[1440px] h-screen md:h-[92vh] bg-[#F8FAFC] md:rounded-[32px] shadow-2xl border border-white/80 overflow-hidden flex flex-col lg:flex-row relative">
+
+    <!-- =================================================================== -->
+    <!-- KOLOM 1: LEFT NAVIGATION SIDEBAR                                    -->
+    <!-- =================================================================== -->
+    <aside id="left-sidebar" class="hidden lg:flex flex-col w-64 bg-white border-r border-slate-100 p-6 justify-between shrink-0">
+      <div>
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 mb-8 px-2">
+          <div class="w-10 h-10 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-200">
+            <i data-lucide="bot" class="w-6 h-6"></i>
+          </div>
+          <span class="text-lg font-extrabold text-blue-600 tracking-tight">Ailsanurrahma</span>
+        </div>
+
+        <!-- Menu Items -->
+        <nav class="space-y-1.5" id="sidebar-nav">
+          <button onclick="switchTab('dashboard')" data-tab="dashboard"
+            class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold text-blue-600 bg-blue-50 transition">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span>Dashboard</span>
+          </button>
+
+          <button onclick="switchTab('speaking')" data-tab="speaking"
+            class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+            <span>Speaking Lab</span>
+          </button>
+
+          <button onclick="switchTab('vocab')" data-tab="vocab"
+            class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+            <span>Vocabulary</span>
+          </button>
+
+          <button onclick="switchTab('listening')" data-tab="listening"
+            class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition">
+            <i data-lucide="headphones" class="w-5 h-5"></i>
+            <span>Listening</span>
+          </button>
+
+          <button onclick="switchTab('grammar')" data-tab="grammar"
+            class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition">
+            <i data-lucide="book-open-check" class="w-5 h-5"></i>
+            <span>Grammar & Quiz</span>
+          </button>
+
+          <button onclick="switchTab('community')" data-tab="community"
+            class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition">
+            <div class="flex items-center gap-3.5">
+              <i data-lucide="message-square" class="w-5 h-5"></i>
+              <span>Community</span>
+            </div>
+            <span id="chat-badge-sidebar" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-blue-100 text-blue-600">5</span>
+          </button>
+
+          <!-- Menu Khusus Admin -->
+          <button id="admin-menu-btn" onclick="switchTab('admin')" data-tab="admin"
+            class="hidden nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition">
+            <i data-lucide="shield-check" class="w-5 h-5 text-amber-500"></i>
+            <span>Kelola Materi</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Promo & Logout -->
+      <div class="space-y-4">
+        <button onclick="handleLogout()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-rose-500 hover:bg-rose-50 transition">
+          <i data-lucide="log-out" class="w-5 h-5"></i>
+          <span>Log out</span>
+        </button>
+
+        <!-- Dark Blue Promo Card sesuai Referensi -->
+        <div class="bg-gradient-to-br from-[#0B1942] to-[#172C6E] rounded-2xl p-4 text-white relative overflow-hidden">
+          <div class="absolute -right-3 -top-3 w-16 h-16 bg-blue-500/20 rounded-full blur-md"></div>
+          <p class="text-xs font-bold leading-relaxed mb-3">
+            Daily Streak Target:<br/>
+            <span class="text-blue-300 font-normal">Selesaikan 1 sesi speaking hari ini!</span>
+          </p>
+          <button onclick="switchTab('speaking')" class="flex items-center justify-between w-full text-[11px] font-bold text-blue-200 hover:text-white pt-1 border-t border-white/10">
+            <span>Mulai Latihan</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- KOLOM 2: CENTER MAIN WORKSPACE                                      -->
+    <!-- =================================================================== -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden">
+      <!-- Top Header Bar -->
+      <header class="px-5 md:px-8 pt-5 pb-3 flex items-center justify-between gap-4 shrink-0">
+        <div>
+          <div class="flex items-center gap-2 lg:hidden mb-1">
+            <span class="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs font-bold">A</span>
+            <span class="text-sm font-extrabold text-blue-600">Ailsanurrahma English</span>
+          </div>
+          <h1 id="page-title" class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">My Classes</h1>
+          <p id="current-date" class="text-xs font-medium text-slate-400 mt-0.5">Memuat tanggal...</p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <!-- Search Bar -->
+          <div class="hidden sm:flex items-center bg-white border border-slate-200/80 rounded-full px-3.5 py-2 shadow-sm">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2"></i>
+            <input type="text" id="global-search" oninput="handleGlobalSearch(this.value)" placeholder="Cari kosakata / topik..."
+              class="text-xs bg-transparent focus:outline-none w-36 md:w-48 text-slate-700" />
+          </div>
+
+          <!-- PWA Install Manual Trigger -->
+          <button onclick="triggerPwaInstall()" title="Install PWA"
+            class="w-10 h-10 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-blue-600 hover:border-blue-200 shadow-sm transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Mobile Logout -->
+          <button onclick="handleLogout()" title="Keluar"
+            class="lg:hidden w-10 h-10 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-rose-500 shadow-sm">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Workspace Content -->
+      <div id="workspace-scroll" class="flex-1 overflow-y-auto px-5 md:px-8 pb-24 lg:pb-8 space-y-6">
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: DASHBOARD (Sesuai Visual Referensi)                      -->
+        <!-- =============================================================== -->
+        <section id="tab-dashboard" class="space-y-6">
+          <!-- Hero Course Banner -->
+          <div class="relative rounded-3xl bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#60A5FA] p-6 md:p-8 text-white shadow-xl shadow-blue-200/60 overflow-hidden">
+            <div class="relative z-10 max-w-md">
+              <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-[11px] font-bold uppercase tracking-wider mb-3">
+                Active Course • Interactive
+              </span>
+              <h2 class="text-2xl md:text-3xl font-extrabold mb-1">English for Fluency</h2>
+              <p class="text-blue-100 text-sm font-medium mb-5">24/30 Lessons • Speaking, Vocab & Grammar</p>
+
+              <div class="flex items-center gap-4">
+                <button onclick="switchTab('speaking')"
+                  class="w-12 h-12 rounded-full bg-[#0F172A] hover:bg-slate-800 text-white flex items-center justify-center shadow-lg transition transform hover:scale-105">
+                  <i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
+                </button>
+                <div class="flex items-center -space-x-2">
+                  <div class="w-8 h-8 rounded-full bg-amber-300 border-2 border-blue-500 flex items-center justify-center text-xs font-bold text-slate-900">A</div>
+                  <div class="w-8 h-8 rounded-full bg-emerald-300 border-2 border-blue-500 flex items-center justify-center text-xs font-bold text-slate-900">S</div>
+                  <div class="w-8 h-8 rounded-full bg-rose-300 border-2 border-blue-500 flex items-center justify-center text-xs font-bold text-slate-900">M</div>
+                  <span class="pl-4 text-xs font-semibold text-blue-100">+18 Participants</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Decorative 3D-like Illustration Elements -->
+            <div class="hidden sm:flex absolute right-6 bottom-4 top-4 w-52 bg-white/15 backdrop-blur-md rounded-2xl border border-white/25 p-4 flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-white/80">AI Speech Ready</span>
+              </div>
+              <div class="bg-slate-900/80 rounded-xl p-3 text-center">
+                <p class="text-xs font-extrabold tracking-widest text-cyan-300">LEVEL UP!</p>
+                <p class="text-[10px] text-slate-300 mt-0.5">Pronunciation +92%</p>
+              </div>
+              <div class="flex gap-1.5 justify-center">
+                <span class="h-1.5 w-8 rounded-full bg-white"></span>
+                <span class="h-1.5 w-3 rounded-full bg-white/40"></span>
+                <span class="h-1.5 w-3 rounded-full bg-white/40"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Continue Classes & Task Progress Grid -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <!-- Continue Classes List -->
+            <div class="xl:col-span-7 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">
+                  Continue Modules <span class="text-xs font-medium text-slate-400 ml-1">4 Interactive Labs</span>
+                </h3>
+                <button onclick="switchTab('vocab')" class="text-xs font-bold text-blue-600 hover:underline">View all</button>
+              </div>
+
+              <!-- Module 1 -->
+              <div onclick="switchTab('speaking')" class="cursor-pointer bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex items-center justify-between transition">
+                <div class="flex items-center gap-4">
+                  <span class="text-lg font-extrabold text-slate-700 w-5 text-center">1</span>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">Speaking & Speech Analyzer</h4>
+                    <p class="text-xs font-semibold text-emerald-600">AI Pronunciation & Role-Play</p>
+                  </div>
+                </div>
+                <span class="w-9 h-9 rounded-full bg-white text-emerald-600 flex items-center justify-center shadow-sm">
+                  <i data-lucide="mic" class="w-4 h-4"></i>
+                </span>
+              </div>
+
+              <!-- Module 2 -->
+              <div onclick="switchTab('vocab')" class="cursor-pointer bg-blue-50/80 hover:bg-blue-50 border border-blue-100 rounded-2xl p-4 flex items-center justify-between transition">
+                <div class="flex items-center gap-4">
+                  <span class="text-lg font-extrabold text-slate-700 w-5 text-center">2</span>
+                  <div>
+                    <h4 class="text-sm font-bold text-blue-700">Vocabulary Spaced Repetition</h4>
+                    <p class="text-xs font-medium text-slate-500">5 Kartu siap diulang hari ini</p>
+                  </div>
+                </div>
+                <span class="w-9 h-9 rounded-full bg-white text-blue-600 flex items-center justify-center shadow-sm">
+                  <i data-lucide="layers" class="w-4 h-4"></i>
+                </span>
+              </div>
+
+              <!-- Module 3 -->
+              <div onclick="switchTab('listening')" class="cursor-pointer bg-white hover:bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center justify-between transition shadow-sm">
+                <div class="flex items-center gap-4">
+                  <span class="text-lg font-extrabold text-slate-700 w-5 text-center">3</span>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">Listening & Audio-Visual</h4>
+                    <p class="text-xs font-medium text-slate-400">Podcast & Dialog dengan Transkrip</p>
+                  </div>
+                </div>
+                <span class="w-9 h-9 rounded-full bg-slate-50 text-slate-700 flex items-center justify-center">
+                  <i data-lucide="headphones" class="w-4 h-4"></i>
+                </span>
+              </div>
+
+              <!-- Module 4 -->
+              <div onclick="switchTab('grammar')" class="cursor-pointer bg-white hover:bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center justify-between transition shadow-sm">
+                <div class="flex items-center gap-4">
+                  <span class="text-lg font-extrabold text-slate-700 w-5 text-center">4</span>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">Grammar & Sentence Builder</h4>
+                    <p class="text-xs font-medium text-slate-400">Ringkasan Rumus + Kuis Interaktif</p>
+                  </div>
+                </div>
+                <span class="w-9 h-9 rounded-full bg-slate-50 text-slate-700 flex items-center justify-center">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                </span>
+              </div>
+            </div>
+
+            <!-- Task Progress Donut Card -->
+            <div class="xl:col-span-5 bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex flex-col justify-between">
+              <h3 class="text-base font-extrabold text-slate-900">Task Progress</h3>
+
+              <div class="relative w-44 h-44 mx-auto my-4 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="40" stroke="#F1F5F9" stroke-width="9" fill="none" />
+                  <circle id="progress-ring-circle" cx="50" cy="50" r="40" stroke="#2563EB" stroke-width="9"
+                    stroke-dasharray="251.2" stroke-dashoffset="70" stroke-linecap="round" fill="none" />
+                  <circle cx="50" cy="50" r="29" stroke="#38BDF8" stroke-width="7"
+                    stroke-dasharray="182" stroke-dashoffset="45" stroke-linecap="round" fill="none" />
+                  <circle cx="50" cy="50" r="19" stroke="#FB7185" stroke-width="6"
+                    stroke-dasharray="119" stroke-dashoffset="65" stroke-linecap="round" fill="none" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="overall-progress-text" class="text-xl font-extrabold text-slate-900">72%</span>
+                  <span class="text-[10px] font-semibold text-slate-400">Mastery</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-600 pt-2 border-t border-slate-100">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                  <span>Speaking</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                  <span>Vocabulary</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                  <span>Grammar</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  <span>Listening</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: SPEAKING & SPEECH ANALYZER                               -->
+        <!-- =============================================================== -->
+        <section id="tab-speaking" class="hidden space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">AI Role-Play & Pronunciation</span>
+                <h2 class="text-xl font-extrabold text-slate-900">Latihan Pelafalan & Kelancaran Bicara</h2>
+              </div>
+              <select id="speaking-scenario-select" onchange="selectSpeakingScenario(this.value)"
+                class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </select>
+            </div>
+
+            <!-- Roleplay Prompt Card -->
+            <div class="bg-gradient-to-br from-blue-50 to-indigo-50/60 border border-blue-100 rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span id="speaking-context-badge" class="px-3 py-1 rounded-full bg-blue-600 text-white text-[11px] font-bold">
+                  Job Interview
+                </span>
+                <button onclick="speakTargetSentence()" class="flex items-center gap-1.5 text-xs font-bold text-blue-700 hover:text-blue-900 bg-white px-3 py-1.5 rounded-xl shadow-sm">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                  <span>Dengarkan Contoh (Native TTS)</span>
+                </button>
+              </div>
+              <p class="text-xs text-slate-500 font-medium">Ucapkan kalimat berikut dengan jelas dan intonasi natural:</p>
+              <p id="speaking-target-text" class="text-lg md:text-xl font-extrabold text-slate-900 leading-relaxed">
+                "I am confident that my communication skills will bring great value to your team."
+              </p>
+              <p id="speaking-tips-text" class="text-xs text-slate-600 italic">
+                💡 Tips: Tekankan pada kata "confident" dan "great value".
+              </p>
+            </div>
+
+            <!-- Microphone Control Center -->
+            <div class="flex flex-col items-center justify-center py-4 space-y-3">
+              <div class="relative">
+                <div id="mic-pulse" class="hidden absolute inset-0 rounded-full bg-rose-500 recording-ring"></div>
+                <button id="mic-record-btn" onclick="toggleSpeechRecognition()"
+                  class="relative z-10 w-20 h-20 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-xl shadow-blue-200 transition transform active:scale-95">
+                  <i id="mic-icon" data-lucide="mic" class="w-8 h-8"></i>
+                </button>
+              </div>
+              <p id="mic-status-label" class="text-xs font-bold text-slate-500">Klik mikrofon untuk mulai merekam suara Anda</p>
+            </div>
+
+            <!-- Speech Analysis Result Box -->
+            <div id="speech-result-card" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div>
+                  <p class="text-xs font-bold text-slate-400 uppercase">Hasil Transkripsi Suara Anda</p>
+                  <p id="spoken-transcript" class="text-sm font-bold text-slate-800 mt-1">"..."</p>
+                </div>
+                <div class="text-right">
+                  <span id="pronunciation-score" class="text-2xl font-extrabold text-emerald-600">0%</span>
+                  <p class="text-[10px] font-bold text-slate-400 uppercase">Akurasi Pelafalan</p>
+                </div>
+              </div>
+
+              <div>
+                <p class="text-xs font-bold text-slate-700 mb-2">Analisis Per Kata:</p>
+                <div id="word-by-word-feedback" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <div id="grammar-suggestion-box" class="bg-white rounded-xl p-3.5 border border-slate-200 text-xs text-slate-600"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 3: VOCABULARY & SPACED REPETITION FLASHCARDS                -->
+        <!-- =============================================================== -->
+        <section id="tab-vocab" class="hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Spaced Repetition System (SRS)</span>
+              <h2 class="text-xl font-extrabold text-slate-900">Flashcard Kosakata Cerdas</h2>
+            </div>
+            <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">
+              <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+              <span id="vocab-counter-label">Kartu 1 dari 5</span>
+            </div>
+          </div>
+
+          <!-- Interactive 3D Flashcard -->
+          <div class="perspective-1000 w-full max-w-xl mx-auto">
+            <div id="flashcard-inner" onclick="flipFlashcard()"
+              class="cursor-pointer relative w-full min-h-[300px] transform-style-3d">
+              
+              <!-- FRONT SIDE -->
+              <div class="backface-hidden w-full min-h-[300px] bg-white rounded-3xl border border-slate-200/80 shadow-lg p-8 flex flex-col items-center justify-center text-center">
+                <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-bold mb-4">Klik kartu untuk melihat arti</span>
+                <h3 id="fc-word" class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-2">Resilient</h3>
+                <p id="fc-phonetic" class="text-sm font-medium text-slate-400 mb-5">/rɪˈzɪl.jənt/</p>
+                <button onclick="event.stopPropagation(); speakCurrentVocab()"
+                  class="flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md transition">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                  <span>Dengarkan Pelafalan</span>
+                </button>
+              </div>
+
+              <!-- BACK SIDE -->
+              <div class="backface-hidden rotate-y-180 absolute inset-0 w-full min-h-[300px] bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl shadow-xl p-8 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold text-blue-300 uppercase tracking-wider">Arti & Penggunaan</span>
+                    <span id="fc-interval-badge" class="text-[11px] bg-white/10 px-2.5 py-1 rounded-full">Interval: 1 hari</span>
+                  </div>
+                  <h4 id="fc-meaning" class="text-2xl font-extrabold text-white mb-2">Tangguh / Cepat pulih dari kesulitan</h4>
+                  <p class="text-xs text-slate-300 mb-4">
+                    <strong class="text-amber-300">Sinonim:</strong> <span id="fc-synonym">Strong, adaptable, tough</span>
+                  </p>
+                  <div class="bg-white/10 rounded-2xl p-3.5 text-xs text-slate-100 leading-relaxed">
+                    <span class="text-blue-300 font-bold block mb-1">Contoh Kalimat:</span>
+                    <span id="fc-example">"She is remarkably resilient and bounced back quickly after the setback."</span>
+                  </div>
+                </div>
+                <p class="text-[11px] text-center text-slate-400">Pilih tingkat kesulitan di bawah untuk menjadwalkan pengulangan</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spaced Repetition Rating Buttons -->
+          <div class="max-w-xl mx-auto grid grid-cols-3 gap-3">
+            <button onclick="rateFlashcard('hard')" class="py-3 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs transition flex flex-col items-center gap-1">
+              <span>Sulit (Hard)</span>
+              <span class="text-[10px] font-normal opacity-80">Ulangi besok (+1h)</span>
+            </button>
+            <button onclick="rateFlashcard('good')" class="py-3 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 font-bold text-xs transition flex flex-col items-center gap-1">
+              <span>Lumayan (Good)</span>
+              <span class="text-[10px] font-normal opacity-80">Ulangi 3 hari lagi</span>
+            </button>
+            <button onclick="rateFlashcard('easy')" class="py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs transition flex flex-col items-center gap-1">
+              <span>Mudah (Easy)</span>
+              <span class="text-[10px] font-normal opacity-80">Ulangi 7 hari lagi</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 4: LISTENING & AUDIO-VISUAL TRANSCRIPT                      -->
+        <!-- =============================================================== -->
+        <section id="tab-listening" class="hidden space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Audio-Visual Immersion</span>
+                <h2 class="text-xl font-extrabold text-slate-900">Podcast & Dialog Interaktif</h2>
+              </div>
+              <div id="listening-playlist-tabs" class="flex gap-2"></div>
+            </div>
+
+            <!-- Media Player Card -->
+            <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <button id="audio-play-btn" onclick="togglePlayTranscriptAudio()"
+                  class="w-14 h-14 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-lg transition">
+                  <i id="audio-play-icon" data-lucide="play" class="w-6 h-6 fill-current"></i>
+                </button>
+                <div>
+                  <span id="listening-category" class="text-[10px] font-bold uppercase tracking-wider text-blue-400">Daily Podcast</span>
+                  <h3 id="listening-title" class="text-base font-extrabold">Ordering Coffee Like a Local</h3>
+                  <p id="listening-duration" class="text-xs text-slate-400">Durasi: 01:45 • Klik kalimat di bawah untuk memutar per baris</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label class="text-xs text-slate-300 font-semibold">Kecepatan:</label>
+                <select id="speech-rate-select" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white">
+                  <option value="0.8">0.8x (Slow)</option>
+                  <option value="1.0" selected>1.0x (Normal)</option>
+                  <option value="1.2">1.2x (Fast)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Interactive Synchronized Transcript -->
+            <div class="space-y-2.5">
+              <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Transkrip & Terjemahan Sinkron:</p>
+              <div id="transcript-lines-container" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 5: GRAMMAR & INTERACTIVE QUIZ / SENTENCE BUILDER            -->
+        <!-- =============================================================== -->
+        <section id="tab-grammar" class="hidden space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <!-- Grammar Summary Card -->
+            <div class="xl:col-span-5 bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+              <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold">Grammar Bite</span>
+              <h2 id="grammar-topic-title" class="text-xl font-extrabold text-slate-900">Present Perfect vs Past Simple</h2>
+              <div id="grammar-rule-box" class="bg-slate-50 rounded-2xl p-4 text-xs text-slate-700 leading-relaxed space-y-2 border border-slate-200/70">
+              </div>
+              <div class="pt-2">
+                <p class="text-xs font-bold text-slate-500 mb-2">Pilih Topik Grammar:</p>
+                <div id="grammar-topic-pills" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+
+            <!-- Interactive Quiz & Sentence Builder -->
+            <div class="xl:col-span-7 bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">Latihan Interaktif</h3>
+                <span id="grammar-score-pill" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+                  Skor Grammar: 80%
+                </span>
+              </div>
+
+              <!-- Multiple Choice Question -->
+              <div class="bg-blue-50/50 border border-blue-100 rounded-2xl p-4 space-y-3">
+                <p class="text-xs font-bold text-blue-600 uppercase">1. Lengkapi Kalimat Berikut:</p>
+                <p id="grammar-question-text" class="text-sm font-bold text-slate-900"></p>
+                <div id="grammar-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                <p id="grammar-feedback-msg" class="hidden text-xs font-semibold p-3 rounded-xl"></p>
+              </div>
+
+              <!-- Sentence Builder (Susun Kata) -->
+              <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-bold text-slate-700 uppercase">2. Susun Kata Menjadi Kalimat Benar:</p>
+                  <button onclick="resetSentenceBuilder()" class="text-xs font-bold text-blue-600 hover:underline">Reset</button>
+                </div>
+                <div id="sentence-dropzone" class="min-h-[48px] bg-white border-2 border-dashed border-slate-300 rounded-xl p-2.5 flex flex-wrap gap-2 items-center">
+                  <span class="text-xs text-slate-400">Klik kata di bawah untuk menyusun kalimat...</span>
+                </div>
+                <div id="sentence-word-bank" class="flex flex-wrap gap-2"></div>
+                <button onclick="checkSentenceBuilder()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition">
+                  Periksa Susunan Kalimat
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 6: COMMUNITY FULL VIEW (Untuk Mobile & Desktop Expand)      -->
+        <!-- =============================================================== -->
+        <section id="tab-community" class="hidden space-y-4">
+          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
+            <h2 class="text-xl font-extrabold text-slate-900 mb-1">Online Course Group Discussion</h2>
+            <p class="text-xs text-slate-500 mb-4">Berlatih percakapan bahasa Inggris nyata dan berikan koreksi ramah kepada sesama peserta.</p>
+            <div id="community-main-feed" class="space-y-3 max-h-[420px] overflow-y-auto p-3 bg-slate-50 rounded-2xl mb-4"></div>
+            <form onsubmit="sendCommunityMessage(event, 'main')" class="flex gap-2">
+              <input type="text" id="community-main-input" placeholder="Tulis pesan dalam bahasa Inggris..."
+                class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <button type="submit" class="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5">
+                <span>Kirim</span>
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 7: ADMIN CMS (Tambah Kosakata & Soal ke Database GAS)       -->
+        <!-- =============================================================== -->
+        <section id="tab-admin" class="hidden space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-5">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Admin Control Panel</span>
+              <h2 class="text-xl font-extrabold text-slate-900 mt-2">Tambah Kosakata Baru ke Google Sheets</h2>
+            </div>
+            <form onsubmit="handleAdminAddVocab(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kata (English Word)</label>
+                <input type="text" id="admin-word" required placeholder="Contoh: Elaborate" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Fonetik (IPA)</label>
+                <input type="text" id="admin-phonetic" required placeholder="Contoh: /ɪˈlæb.ər.ət/" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Arti Bahasa Indonesia</label>
+                <input type="text" id="admin-meaning" required placeholder="Contoh: Terperinci / Menjelaskan detail" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sinonim</label>
+                <input type="text" id="admin-synonym" required placeholder="Contoh: Detailed, intricate" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Contoh Kalimat</label>
+                <input type="text" id="admin-example" required placeholder="Contoh: Could you please elaborate on your proposal?" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+              </div>
+              <div class="md:col-span-2">
+                <button type="submit" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow-md transition">
+                  Simpan Kosakata ke Database
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Footer Credit -->
+        <footer class="pt-4 pb-2 text-center border-t border-slate-200/60">
+          <p class="text-xs font-medium text-slate-400">
+            @2026 proses made by <span class="font-bold text-slate-600">readOne</span> | 
+            <a href="https://lynk.id/irwan80" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-semibold">lynk.id/irwan80</a>
+          </p>
+        </footer>
+
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- KOLOM 3: RIGHT PROFILE, SKILL RINGS & LIVE GROUP CHAT               -->
+    <!-- =================================================================== -->
+    <aside class="hidden xl:flex flex-col w-80 bg-white border-l border-slate-100 p-6 justify-between shrink-0">
+      <!-- Profile Card & Circular Skill Gauges -->
+      <div class="bg-[#F8FAFC] rounded-3xl p-5 text-center border border-slate-100">
+        <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-400 mx-auto p-1 shadow-md mb-3">
+          <div class="w-full h-full rounded-full bg-white flex items-center justify-center text-2xl font-extrabold text-blue-600" id="profile-avatar-initial">
+            L
+          </div>
+        </div>
+        <h3 id="profile-fullname" class="text-base font-extrabold text-slate-900">Lucy Turner</h3>
+        <p id="profile-level" class="text-xs font-medium text-slate-400 mb-4">Student • Intermediate B1</p>
+
+        <!-- 3 Mini Circular Progress Rings (Sesuai Referensi) -->
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/60">
+          <div class="flex flex-col items-center">
+            <div class="w-12 h-12 rounded-full border-4 border-emerald-500 flex items-center justify-center text-xs font-extrabold text-slate-800 bg-white">
+              <span id="stat-speaking">75%</span>
+            </div>
+            <span class="text-[10px] font-bold text-slate-600 mt-1.5">Speaking</span>
+            <span class="text-[9px] text-slate-400">Fluency</span>
+          </div>
+
+          <div class="flex flex-col items-center">
+            <div class="w-12 h-12 rounded-full border-4 border-blue-600 flex items-center justify-center text-xs font-extrabold text-slate-800 bg-white">
+              <span id="stat-vocab">82%</span>
+            </div>
+            <span class="text-[10px] font-bold text-slate-600 mt-1.5">Vocab</span>
+            <span class="text-[9px] text-slate-400">SRS Cards</span>
+          </div>
+
+          <div class="flex flex-col items-center">
+            <div class="w-12 h-12 rounded-full border-4 border-amber-400 flex items-center justify-center text-xs font-extrabold text-slate-800 bg-white">
+              <span id="stat-grammar">68%</span>
+            </div>
+            <span class="text-[10px] font-bold text-slate-600 mt-1.5">Grammar</span>
+            <span class="text-[9px] text-slate-400">Accuracy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Online Course Group Chat (Sesuai Referensi Kanan Bawah) -->
+      <div class="flex-1 flex flex-col mt-5 overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-900">online course group</h4>
+            <p class="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              14 learners online
+            </p>
+          </div>
+          <button onclick="switchTab('community')" class="text-[11px] font-bold text-blue-600 hover:underline">Expand</button>
+        </div>
+
+        <div id="right-chat-feed" class="flex-1 overflow-y-auto space-y-2.5 pr-1 py-2 text-xs"></div>
+
+        <form onsubmit="sendCommunityMessage(event, 'sidebar')" class="mt-2 flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-1.5">
+          <input type="text" id="right-chat-input" placeholder="Type a message..."
+            class="flex-1 bg-transparent text-xs focus:outline-none text-slate-700 py-1" />
+          <button type="submit" class="w-7 h-7 rounded-xl bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 transition">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- MOBILE BOTTOM NAVIGATION BAR (Mobile-First Responsive)              -->
+    <!-- =================================================================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around z-40">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center gap-1 text-blue-600 text-[10px] font-bold">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span>Home</span>
+      </button>
+      <button onclick="switchTab('speaking')" data-tab="speaking" class="mobile-nav-btn flex flex-col items-center gap-1 text-slate-400 text-[10px] font-semibold">
+        <i data-lucide="mic" class="w-5 h-5"></i>
+        <span>Speaking</span>
+      </button>
+      <button onclick="switchTab('vocab')" data-tab="vocab" class="mobile-nav-btn flex flex-col items-center gap-1 text-slate-400 text-[10px] font-semibold">
+        <i data-lucide="layers" class="w-5 h-5"></i>
+        <span>Vocab</span>
+      </button>
+      <button onclick="switchTab('listening')" data-tab="listening" class="mobile-nav-btn flex flex-col items-center gap-1 text-slate-400 text-[10px] font-semibold">
+        <i data-lucide="headphones" class="w-5 h-5"></i>
+        <span>Listen</span>
+      </button>
+      <button onclick="switchTab('grammar')" data-tab="grammar" class="mobile-nav-btn flex flex-col items-center gap-1 text-slate-400 text-[10px] font-semibold">
+        <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        <span>Grammar</span>
+      </button>
+      <button onclick="switchTab('community')" data-tab="community" class="mobile-nav-btn flex flex-col items-center gap-1 text-slate-400 text-[10px] font-semibold">
+        <i data-lucide="message-square" class="w-5 h-5"></i>
+        <span>Chat</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT & PWA SERVICE WORKER                           -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // KONFIGURASI APLIKASI
+    // UBAH IS_PREVIEW KE false JIKA SUDAH DI-DEPLOY DAN DI-HUBUNGKAN KE GAS BACKEND
+    // =========================================================================
+    const IS_PREVIEW = true; // Set default true untuk Canvas Preview dengan Data Dummy
+
+    // =========================================================================
+    // PWA SERVICE WORKER REGISTRATION (Via Blob URL untuk GAS Compatibility)
+    // =========================================================================
+    let deferredPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE_NAME = 'ailsanurrahma-english-v1';
+        self.addEventListener('install', (e) => {
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', (e) => {
+          e.waitUntil(clients.claim());
+        });
+        self.addEventListener('fetch', (e) => {
+          e.respondWith(
+            fetch(e.request).catch(() => caches.match(e.request))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('pwa-install-banner').classList.remove('hidden');
+    });
+
+    function triggerPwaInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+          dismissPwaBanner();
+        });
+      } else {
+        showToast('Untuk menginstal: Klik ikon "Add to Home Screen" / "Install App" pada menu browser Anda.', 'info');
+      }
+    }
+
+    function dismissPwaBanner() {
+      document.getElementById('pwa-install-banner').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // STATE & DATA DUMMY LENGKAP
+    // =========================================================================
+    let currentUser = null;
+    let currentVocabIndex = 0;
+    let isCardFlipped = false;
+    let currentListeningIndex = 0;
+    let currentGrammarIndex = 0;
+    let builtSentenceWords = [];
+    let isRecording = false;
+    let recognition = null;
+
+    const appData = {
+      speakingPrompts: [
+        {
+          id: 'SP1',
+          title: 'Job Interview Introduction',
+          context: 'Professional',
+          target: 'I am confident that my communication skills will bring great value to your team.',
+          tips: 'Tekankan pada kata "confident" dan "great value" dengan intonasi mantap.'
+        },
+        {
+          id: 'SP2',
+          title: 'Ordering at a Cafe',
+          context: 'Daily Conversation',
+          target: 'Could I have an iced caramel macchiato with oat milk, please?',
+          tips: 'Gunakan nada naik yang ramah di akhir kalimat pada kata "please".'
+        },
+        {
+          id: 'SP3',
+          title: 'Business Meeting Opinion',
+          context: 'Workplace',
+          target: 'From my perspective, we should prioritize user experience before launching the product.',
+          tips: 'Beri jeda singkat setelah frasa "From my perspective".'
+        }
+      ],
+      vocabulary: [
+        {
+          id: 'V1',
+          word: 'Resilient',
+          phonetic: '/rɪˈzɪl.jənt/',
+          meaning: 'Tangguh / Cepat pulih dari kesulitan',
+          synonym: 'Strong, adaptable, tough',
+          example: 'She is remarkably resilient and bounced back quickly after the setback.',
+          interval: 1
+        },
+        {
+          id: 'V2',
+          word: 'Articulate',
+          phonetic: '/ɑːˈtɪk.jə.lət/',
+          meaning: 'Fasih / Mampu menyampaikan ide dengan jelas',
+          synonym: 'Eloquent, fluent, expressive',
+          example: 'He is an articulate speaker who captivated the entire audience.',
+          interval: 2
+        },
+        {
+          id: 'V3',
+          word: 'Meticulous',
+          phonetic: '/məˈtɪk.jə.ləs/',
+          meaning: 'Sangat teliti dan memperhatikan detail',
+          synonym: 'Thorough, careful, precise',
+          example: 'The engineer did a meticulous check on every single component.',
+          interval: 1
+        },
+        {
+          id: 'V4',
+          word: 'Inevitable',
+          phonetic: '/ɪˈnev.ɪ.tə.bəl/',
+          meaning: 'Tak terelakkan / Pasti terjadi',
+          synonym: 'Unavoidable, certain, destined',
+          example: 'With rapid technological growth, digital transformation is inevitable.',
+          interval: 4
+        },
+        {
+          id: 'V5',
+          word: 'Collaborate',
+          phonetic: '/kəˈlæb.ə.reɪt/',
+          meaning: 'Bekerja sama dalam tim',
+          synonym: 'Cooperate, partner, team up',
+          example: 'Our designers and developers collaborate closely every day.',
+          interval: 3
+        }
+      ],
+      listening: [
+        {
+          id: 'L1',
+          title: 'Morning Coffee Small Talk',
+          category: 'Daily Dialogue',
+          duration: '01:15',
+          lines: [
+            { speaker: 'Sarah', en: 'Good morning! Have you tried the new espresso blend here?', id: 'Selamat pagi! Sudah coba racikan espresso baru di sini?' },
+            { speaker: 'Alex', en: 'Not yet! Is it smooth or on the stronger side?', id: 'Belum! Apakah rasanya lembut atau cenderung kuat?' },
+            { speaker: 'Sarah', en: 'It is surprisingly smooth with a hint of dark chocolate.', id: 'Rasanya sangat lembut dengan sedikit sentuhan cokelat hitam.' },
+            { speaker: 'Alex', en: 'That sounds amazing. I will definitely order a cup right now.', id: 'Kedengarannya luar biasa. Saya pasti pesan secangkir sekarang.' }
+          ]
+        },
+        {
+          id: 'L2',
+          title: 'Tech Startup Pitch Podcast',
+          category: 'Business Podcast',
+          duration: '01:40',
+          lines: [
+            { speaker: 'Host', en: 'Welcome back to Future Founders. Today we discuss remote productivity.', id: 'Selamat datang kembali di Future Founders. Hari ini kita bahas produktivitas kerja jarak jauh.' },
+            { speaker: 'Guest', en: 'The secret is clear asynchronous communication and trust within the team.', id: 'Rahasianya adalah komunikasi asinkron yang jelas dan kepercayaan di dalam tim.' },
+            { speaker: 'Host', en: 'I couldn’t agree more. Less unnecessary meetings, more deep work.', id: 'Saya sangat setuju. Kurangi rapat yang tidak perlu, perbanyak kerja fokus.' }
+          ]
+        }
+      ],
+      grammar: [
+        {
+          id: 'G1',
+          topic: 'Present Perfect vs Past Simple',
+          rule: '<strong>Present Perfect (have/has + V3)</strong> digunakan untuk pengalaman atau kejadian di masa lalu yang masih berdampak hingga sekarang (tanpa waktu spesifik).<br/><strong>Past Simple (V2)</strong> digunakan jika waktu kejadian disebutkan secara spesifik (yesterday, last year).',
+          question: 'She _____ in London for five years, and she still loves living there.',
+          options: ['lived', 'has lived', 'is living', 'was lived'],
+          answer: 'has lived',
+          explanation: 'Karena dia masih tinggal di sana sampai sekarang ("still loves living there"), gunakan Present Perfect: "has lived".',
+          scrambleTarget: 'I have already finished my English homework',
+          scrambleWords: ['finished', 'I', 'English', 'already', 'have', 'homework', 'my']
+        },
+        {
+          id: 'G2',
+          topic: 'Second Conditional (Pengandaian)',
+          rule: '<strong>Second Conditional (If + Past Simple, would + V1)</strong> digunakan untuk mengandaikan situasi yang tidak nyata atau kecil kemungkinannya terjadi saat ini.',
+          question: 'If I _____ fluent in English, I would apply for that international scholarship.',
+          options: ['am', 'was', 'were', 'have been'],
+          answer: 'were',
+          explanation: 'Dalam pengandaian formal (Second Conditional), "were" digunakan untuk semua subjek termasuk I/he/she.',
+          scrambleTarget: 'If I were you I would practice every day',
+          scrambleWords: ['would', 'If', 'every', 'were', 'I', 'practice', 'day', 'you', 'I']
+        }
+      ],
+      communityMessages: [
+        { user: 'Sara', role: 'Student', text: 'Hello guys, did you do today’s speaking exercise?', correction: '', time: '09:41 AM' },
+        { user: 'David (Mentor)', role: 'Mentor', text: 'Great job everyone! Remember to stress the second syllable in "ar-TIC-u-late".', correction: 'Tip: ar-TIC-u-late', time: '09:44 AM' },
+        { user: 'Maya', role: 'Student', text: 'Yesterday I have go to the library to read English books.', correction: 'Koreksi: "Yesterday I went to the library..." (Past Simple)', time: '09:47 AM' }
+      ]
+    };
+
+    // =========================================================================
+    // INITIALIZATION & NAVIGATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateDateDisplay();
+    });
+
+    function updateDateDisplay() {
+      const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+      document.getElementById('current-date').textContent = new Date().toLocaleDateString('id-ID', options);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 pointer-events-auto transition transform translate-y-0`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // =========================================================================
+    // AUTHENTICATION (DUMMY PREVIEW & GOOGLE APPS SCRIPT BACKEND)
+    // =========================================================================
+    function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+      const btn = document.getElementById('login-btn');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>Memverifikasi...</span>';
+
+      if (IS_PREVIEW) {
+        setTimeout(() => {
+          if (username === 'admin' && password === '789') {
+            completeLogin({ username: 'admin', fullName: 'Admin Ailsanurrahma', role: 'admin', level: 'Master Educator', speaking: 95, vocab: 92, grammar: 94 });
+          } else if (username === 'user' && password === '123') {
+            completeLogin({ username: 'user', fullName: 'Lucy Turner', role: 'user', level: 'Student • Intermediate B1', speaking: 75, vocab: 82, grammar: 68 });
+          } else {
+            showToast('Username atau Password salah! Gunakan user/123 atau admin/789.', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<span>Masuk ke Kelas</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+            lucide.createIcons();
+          }
+        }, 400);
+      } else {
+        // Panggil Google Apps Script Backend
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.success) {
+              // Sinkronkan data dari Google Sheets jika tersedia
+              if (res.data) {
+                if (res.data.vocabulary && res.data.vocabulary.length) appData.vocabulary = res.data.vocabulary;
+                if (res.data.community && res.data.community.length) appData.communityMessages = res.data.community;
+              }
+              completeLogin(res.user);
+            } else {
+              showToast(res.message || 'Login gagal. Periksa akun di Google Sheets.', 'error');
+              btn.disabled = false;
+              btn.innerHTML = '<span>Masuk ke Kelas</span>';
+            }
+          })
+          .withFailureHandler((err) => {
+            showToast('Gagal terhubung ke server GAS: ' + err.message, 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<span>Masuk ke Kelas</span>';
+          })
+          .loginUser(username, password);
+      }
+    }
+
+    function completeLogin(user) {
+      currentUser = user;
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      // Populate Profile Panel
+      document.getElementById('profile-fullname').textContent = user.fullName;
+      document.getElementById('profile-level').textContent = user.level;
+      document.getElementById('profile-avatar-initial').textContent = user.fullName.charAt(0).toUpperCase();
+      document.getElementById('stat-speaking').textContent = user.speaking + '%';
+      document.getElementById('stat-vocab').textContent = user.vocab + '%';
+      document.getElementById('stat-grammar').textContent = user.grammar + '%';
+
+      const avg = Math.round((user.speaking + user.vocab + user.grammar) / 3);
+      document.getElementById('overall-progress-text').textContent = avg + '%';
+
+      if (user.role === 'admin') {
+        document.getElementById('admin-menu-btn').classList.remove('hidden');
+      } else {
+        document.getElementById('admin-menu-btn').classList.add('hidden');
+      }
+
+      initAllModules();
+      showToast(`Selamat datang kembali, ${user.fullName}!`, 'success');
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      const btn = document.getElementById('login-btn');
+      btn.disabled = false;
+      btn.innerHTML = '<span>Masuk ke Kelas</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+      lucide.createIcons();
+    }
+
+    function switchTab(tabName) {
+      const tabs = ['dashboard', 'speaking', 'vocab', 'listening', 'grammar', 'community', 'admin'];
+      const titles = {
+        dashboard: 'My Classes',
+        speaking: 'Speaking & Speech Lab',
+        vocab: 'Vocabulary Flashcards',
+        listening: 'Listening & Audio-Visual',
+        grammar: 'Grammar & Exercises',
+        community: 'Community Discussion',
+        admin: 'Admin Content Manager'
+      };
+
+      tabs.forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (el) el.classList.toggle('hidden', t !== tabName);
+      });
+
+      document.getElementById('page-title').textContent = titles[tabName] || 'Ailsanurrahma';
+
+      // Update Desktop Sidebar Active Style
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold text-blue-600 bg-blue-50 transition';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition';
+        }
+      });
+
+      // Update Mobile Nav Active Style
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        btn.classList.toggle('text-blue-600', btn.dataset.tab === tabName);
+        btn.classList.toggle('text-slate-400', btn.dataset.tab !== tabName);
+      });
+
+      lucide.createIcons();
+    }
+
+    function initAllModules() {
+      initSpeakingModule();
+      renderFlashcard();
+      initListeningModule();
+      initGrammarModule();
+      renderCommunityChats();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // MODULE 1: SPEAKING & SPEECH ANALYZER (Web Speech API)
+    // =========================================================================
+    function initSpeakingModule() {
+      const select = document.getElementById('speaking-scenario-select');
+      select.innerHTML = appData.speakingPrompts.map((p, idx) =>
+        `<option value="${idx}">${p.title}</option>`
+      ).join('');
+      selectSpeakingScenario(0);
+    }
+
+    function selectSpeakingScenario(idx) {
+      const item = appData.speakingPrompts[idx];
+      document.getElementById('speaking-context-badge').textContent = item.context;
+      document.getElementById('speaking-target-text').textContent = `"${item.target}"`;
+      document.getElementById('speaking-tips-text').textContent = `💡 Tips: ${item.tips}`;
+      document.getElementById('speech-result-card').classList.add('hidden');
+    }
+
+    function speakTargetSentence() {
+      const rawText = document.getElementById('speaking-target-text').textContent.replace(/"/g, '');
+      speakText(rawText, 0.95);
+    }
+
+    function speakText(text, rate = 1.0) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = rate;
+        window.speechSynthesis.speak(utter);
+      } else {
+        showToast('Browser Anda tidak mendukung Text-to-Speech.', 'error');
+      }
+    }
+
+    function toggleSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        // Fallback simulasi jika browser tidak mendukung Web Speech API
+        simulateSpeechEvaluation();
+        return;
+      }
+
+      if (isRecording && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        document.getElementById('mic-pulse').classList.remove('hidden');
+        document.getElementById('mic-record-btn').classList.replace('bg-blue-600', 'bg-rose-600');
+        document.getElementById('mic-status-label').textContent = 'Mendengarkan... Ucapkan kalimat sekarang!';
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        evaluatePronunciation(transcript);
+      };
+
+      recognition.onerror = () => {
+        showToast('Mikrofon tidak terdeteksi / izin ditolak. Menjalankan mode simulasi analisis.', 'info');
+        simulateSpeechEvaluation();
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        document.getElementById('mic-pulse').classList.add('hidden');
+        document.getElementById('mic-record-btn').classList.replace('bg-rose-600', 'bg-blue-600');
+        document.getElementById('mic-status-label').textContent = 'Klik mikrofon untuk merekam ulang';
+      };
+
+      recognition.start();
+    }
+
+    function simulateSpeechEvaluation() {
+      const idx = document.getElementById('speaking-scenario-select').value;
+      const target = appData.speakingPrompts[idx].target;
+      const words = target.split(' ');
+      // Simulasi ucapan user dengan 1 kata sedikit berbeda
+      const simulated = words.map((w, i) => i === 2 ? w.toLowerCase() : w).join(' ');
+      evaluatePronunciation(simulated);
+    }
+
+    function evaluatePronunciation(spokenText) {
+      const idx = document.getElementById('speaking-scenario-select').value;
+      const target = appData.speakingPrompts[idx].target;
+
+      const clean = (str) => str.toLowerCase().replace(/[.,!?"]/g, '').trim().split(/\s+/);
+      const targetWords = clean(target);
+      const spokenWords = clean(spokenText);
+
+      let matched = 0;
+      const feedbackHtml = targetWords.map(tw => {
+        const isMatch = spokenWords.includes(tw);
+        if (isMatch) matched++;
+        return `<span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isMatch ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${tw}</span>`;
+      }).join('');
+
+      const score = Math.min(100, Math.round((matched / targetWords.length) * 100));
+
+      document.getElementById('spoken-transcript').textContent = `"${spokenText}"`;
+      document.getElementById('pronunciation-score').textContent = score + '%';
+      document.getElementById('word-by-word-feedback').innerHTML = feedbackHtml;
+      document.getElementById('grammar-suggestion-box').innerHTML = score >= 80
+        ? `<strong>Analisis AI:</strong> Pelafalan dan struktur kalimat sangat baik! Intonasi sudah sesuai konteks <em>${appData.speakingPrompts[idx].context}</em>.`
+        : `<strong>Analisis AI:</strong> Perhatikan kata berwarna merah. Dengarkan kembali contoh Native TTS dan ulangi dengan artikulasi lebih jelas.`;
+
+      document.getElementById('speech-result-card').classList.remove('hidden');
+
+      // Update skor user
+      if (currentUser) {
+        currentUser.speaking = Math.max(currentUser.speaking, score);
+        document.getElementById('stat-speaking').textContent = currentUser.speaking + '%';
+      }
+    }
+
+    // =========================================================================
+    // MODULE 2: VOCABULARY & SPACED REPETITION FLASHCARDS
+    // =========================================================================
+    function renderFlashcard() {
+      const list = appData.vocabulary;
+      if (!list.length) return;
+      const item = list[currentVocabIndex % list.length];
+
+      isCardFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+
+      document.getElementById('fc-word').textContent = item.word;
+      document.getElementById('fc-phonetic').textContent = item.phonetic;
+      document.getElementById('fc-meaning').textContent = item.meaning;
+      document.getElementById('fc-synonym').textContent = item.synonym;
+      document.getElementById('fc-example').textContent = `"${item.example}"`;
+      document.getElementById('fc-interval-badge').textContent = `Interval: ${item.interval} hari`;
+      document.getElementById('vocab-counter-label').textContent = `Kartu ${(currentVocabIndex % list.length) + 1} dari ${list.length}`;
+    }
+
+    function flipFlashcard() {
+      isCardFlipped = !isCardFlipped;
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isCardFlipped);
+    }
+
+    function speakCurrentVocab() {
+      const item = appData.vocabulary[currentVocabIndex % appData.vocabulary.length];
+      speakText(item.word, 0.9);
+    }
+
+    function rateFlashcard(difficulty) {
+      const item = appData.vocabulary[currentVocabIndex % appData.vocabulary.length];
+      const nextDays = difficulty === 'hard' ? 1 : difficulty === 'good' ? 3 : 7;
+      item.interval = nextDays;
+
+      showToast(`Dijadwalkan ulang dalam ${nextDays} hari (${difficulty.toUpperCase()}).`, 'success');
+
+      if (!IS_PREVIEW && typeof google !== 'undefined') {
+        google.script.run.updateVocabInterval(item.id, nextDays);
+      }
+
+      currentVocabIndex++;
+      renderFlashcard();
+    }
+
+    // =========================================================================
+    // MODULE 3: LISTENING & AUDIO-VISUAL TRANSCRIPT
+    // =========================================================================
+    function initListeningModule() {
+      const tabsEl = document.getElementById('listening-playlist-tabs');
+      tabsEl.innerHTML = appData.listening.map((item, idx) => `
+        <button onclick="selectListeningEpisode(${idx})"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${idx === currentListeningIndex ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+          Ep ${idx + 1}
+        </button>
+      `).join('');
+      selectListeningEpisode(0);
+    }
+
+    function selectListeningEpisode(idx) {
+      currentListeningIndex = idx;
+      const ep = appData.listening[idx];
+      document.getElementById('listening-category').textContent = ep.category;
+      document.getElementById('listening-title').textContent = ep.title;
+      document.getElementById('listening-duration').textContent = `Durasi: ${ep.duration} • Klik baris teks untuk mendengarkan pelafalan`;
+
+      const container = document.getElementById('transcript-lines-container');
+      container.innerHTML = ep.lines.map((line, lineIdx) => `
+        <div onclick="playSingleTranscriptLine(${lineIdx})"
+          class="cursor-pointer group bg-slate-50 hover:bg-blue-50/70 border border-slate-200/70 hover:border-blue-200 rounded-2xl p-4 transition flex items-start justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600">${line.speaker}</span>
+            <p class="text-sm font-bold text-slate-900 group-hover:text-blue-700 mt-0.5">${line.en}</p>
+            <p class="text-xs text-slate-500 mt-1">${line.id}</p>
+          </div>
+          <span class="w-8 h-8 rounded-full bg-white text-blue-600 flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+          </span>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function playSingleTranscriptLine(lineIdx) {
+      const ep = appData.listening[currentListeningIndex];
+      const rate = parseFloat(document.getElementById('speech-rate-select').value) || 1.0;
+      speakText(ep.lines[lineIdx].en, rate);
+    }
+
+    function togglePlayTranscriptAudio() {
+      const ep = appData.listening[currentListeningIndex];
+      const rate = parseFloat(document.getElementById('speech-rate-select').value) || 1.0;
+      const fullDialogue = ep.lines.map(l => l.en).join('. ');
+      speakText(fullDialogue, rate);
+      showToast(`Memutar audio: ${ep.title}`, 'info');
+    }
+
+    // =========================================================================
+    // MODULE 4: GRAMMAR & INTERACTIVE SENTENCE BUILDER
+    // =========================================================================
+    function initGrammarModule() {
+      const pills = document.getElementById('grammar-topic-pills');
+      pills.innerHTML = appData.grammar.map((g, idx) => `
+        <button onclick="selectGrammarTopic(${idx})"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${idx === currentGrammarIndex ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+          ${g.topic}
+        </button>
+      `).join('');
+      selectGrammarTopic(0);
+    }
+
+    function selectGrammarTopic(idx) {
+      currentGrammarIndex = idx;
+      const item = appData.grammar[idx];
+
+      document.getElementById('grammar-topic-title').textContent = item.topic;
+      document.getElementById('grammar-rule-box').innerHTML = item.rule;
+      document.getElementById('grammar-question-text').textContent = item.question;
+      document.getElementById('grammar-feedback-msg').classList.add('hidden');
+
+      document.getElementById('grammar-options-container').innerHTML = item.options.map(opt => `
+        <button onclick="checkGrammarOption('${opt}')"
+          class="text-left px-4 py-2.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 text-xs font-bold text-slate-700 transition">
+          ${opt}
+        </button>
+      `).join('');
+
+      resetSentenceBuilder();
+    }
+
+    function checkGrammarOption(selected) {
+      const item = appData.grammar[currentGrammarIndex];
+      const fb = document.getElementById('grammar-feedback-msg');
+      fb.classList.remove('hidden');
+
+      if (selected === item.answer) {
+        fb.className = 'text-xs font-semibold p-3 rounded-xl bg-emerald-100 text-emerald-800';
+        fb.innerHTML = `✅ <strong>Benar!</strong> ${item.explanation}`;
+        showToast('Jawaban Grammar Tepat!', 'success');
+      } else {
+        fb.className = 'text-xs font-semibold p-3 rounded-xl bg-rose-100 text-rose-800';
+        fb.innerHTML = `❌ <strong>Kurang tepat.</strong> Jawaban yang benar adalah <strong>"${item.answer}"</strong>. ${item.explanation}`;
+      }
+    }
+
+    function resetSentenceBuilder() {
+      const item = appData.grammar[currentGrammarIndex];
+      builtSentenceWords = [];
+      renderSentenceBuilderUI(item.scrambleWords);
+    }
+
+    function renderSentenceBuilderUI(availableWords) {
+      const dropzone = document.getElementById('sentence-dropzone');
+      const bank = document.getElementById('sentence-word-bank');
+
+      if (builtSentenceWords.length === 0) {
+        dropzone.innerHTML = '<span class="text-xs text-slate-400">Klik kata di bawah untuk menyusun kalimat...</span>';
+      } else {
+        dropzone.innerHTML = builtSentenceWords.map((w, idx) => `
+          <button onclick="removeWordFromSentence(${idx})" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold shadow-sm">
+            ${w}
+          </button>
+        `).join('');
+      }
+
+      bank.innerHTML = availableWords.map((w, idx) => `
+        <button onclick="addWordToSentence('${w}', ${idx})" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold transition">
+          ${w}
+        </button>
+      `).join('');
+    }
+
+    function addWordToSentence(word, bankIdx) {
+      const item = appData.grammar[currentGrammarIndex];
+      builtSentenceWords.push(word);
+      const remaining = [...item.scrambleWords];
+      builtSentenceWords.forEach(bw => {
+        const foundIdx = remaining.indexOf(bw);
+        if (foundIdx > -1) remaining.splice(foundIdx, 1);
+      });
+      renderSentenceBuilderUI(remaining);
+    }
+
+    function removeWordFromSentence(dropIdx) {
+      const item = appData.grammar[currentGrammarIndex];
+      builtSentenceWords.splice(dropIdx, 1);
+      const remaining = [...item.scrambleWords];
+      builtSentenceWords.forEach(bw => {
+        const foundIdx = remaining.indexOf(bw);
+        if (foundIdx > -1) remaining.splice(foundIdx, 1);
+      });
+      renderSentenceBuilderUI(remaining);
+    }
+
+    function checkSentenceBuilder() {
+      const item = appData.grammar[currentGrammarIndex];
+      const userSentence = builtSentenceWords.join(' ');
+      if (userSentence === item.scrambleTarget) {
+        showToast('Sempurna! Susunan kalimat Anda 100% benar.', 'success');
+      } else {
+        showToast(`Belum tepat. Target: "${item.scrambleTarget}"`, 'error');
+      }
+    }
+
+    // =========================================================================
+    // MODULE 5: COMMUNITY CHAT & PEER CORRECTION
+    // =========================================================================
+    function renderCommunityChats() {
+      const sidebarFeed = document.getElementById('right-chat-feed');
+      const mainFeed = document.getElementById('community-main-feed');
+
+      const html = appData.communityMessages.map(msg => {
+        const isMe = currentUser && msg.user === currentUser.fullName;
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <span class="text-[10px] font-bold text-slate-400 mb-0.5 px-1">${msg.user} • ${msg.time}</span>
+            <div class="max-w-[88%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${isMe ? 'bg-blue-600 text-white rounded-br-none' : 'bg-slate-100 text-slate-800 rounded-bl-none'}">
+              <p>${msg.text}</p>
+              ${msg.correction ? `<p class="mt-1.5 pt-1.5 border-t border-black/10 text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-lg">${msg.correction}</p>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      sidebarFeed.innerHTML = html;
+      mainFeed.innerHTML = html;
+      sidebarFeed.scrollTop = sidebarFeed.scrollHeight;
+      mainFeed.scrollTop = mainFeed.scrollHeight;
+      document.getElementById('chat-badge-sidebar').textContent = appData.communityMessages.length;
+    }
+
+    function sendCommunityMessage(e, source) {
+      e.preventDefault();
+      const input = document.getElementById(source === 'sidebar' ? 'right-chat-input' : 'community-main-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      // Auto Grammar Hint sederhana jika mendeteksi kesalahan umum
+      let autoCorrection = '';
+      if (text.toLowerCase().includes('i have go')) {
+        autoCorrection = '💡 AI Peer Tip: Gunakan "I went" (Past) atau "I have gone" (Present Perfect).';
+      }
+
+      const newMsg = {
+        user: currentUser ? currentUser.fullName : 'Learner',
+        role: currentUser ? currentUser.role : 'Student',
+        text: text,
+        correction: autoCorrection,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      appData.communityMessages.push(newMsg);
+      input.value = '';
+      renderCommunityChats();
+
+      if (!IS_PREVIEW && typeof google !== 'undefined') {
+        google.script.run.postCommunityMessage(newMsg);
+      }
+    }
+
+    // =========================================================================
+    // MODULE 6: ADMIN CMS & GLOBAL SEARCH
+    // =========================================================================
+    function handleAdminAddVocab(e) {
+      e.preventDefault();
+      const newVocab = {
+        id: 'V' + (appData.vocabulary.length + 1),
+        word: document.getElementById('admin-word').value.trim(),
+        phonetic: document.getElementById('admin-phonetic').value.trim(),
+        meaning: document.getElementById('admin-meaning').value.trim(),
+        synonym: document.getElementById('admin-synonym').value.trim(),
+        example: document.getElementById('admin-example').value.trim(),
+        interval: 1
+      };
+
+      appData.vocabulary.unshift(newVocab);
+      currentVocabIndex = 0;
+      renderFlashcard();
+      e.target.reset();
+
+      if (!IS_PREVIEW && typeof google !== 'undefined') {
+        google.script.run
+          .withSuccessHandler(() => showToast('Kosakata berhasil disimpan ke Google Sheets!', 'success'))
+          .addVocabularyItem(newVocab);
+      } else {
+        showToast('Kosakata ditambahkan ke sesi Preview!', 'success');
+      }
+    }
+
+    function handleGlobalSearch(query) {
+      const q = query.toLowerCase().trim();
+      if (!q) return;
+      const foundIdx = appData.vocabulary.findIndex(v => v.word.toLowerCase().includes(q) || v.meaning.toLowerCase().includes(q));
+      if (foundIdx > -1) {
+        currentVocabIndex = foundIdx;
+        switchTab('vocab');
+        renderFlashcard();
+      }
+    }
+  </script>
+</body>
+</html>
